@@ -8,8 +8,8 @@ import ShotPlanner from '@/components/Lab/FlowPilot/ShotPlanner';
 
 function flowpilot() {
     const project = labProjects.find((item) => item.slug === 'flowpilot');
-    if (!project?.shot) throw new Error('FlowPilot is missing from lab data');
-    return project;
+    if (!project?.shot || !project.started) throw new Error('FlowPilot is missing from lab data');
+    return { ...project, started: project.started, shot: project.shot };
 }
 
 const fp = flowpilot();

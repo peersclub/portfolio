@@ -10,11 +10,11 @@ const siteUrl = clarity?.url;
 const credit = clarity?.credit;
 const shot = clarity?.shot;
 
-if (!clarity || !siteUrl || !credit || !shot) {
+if (!clarity || !siteUrl || !credit || !shot || !clarity.started) {
     throw new Error('Clarity is missing from the Lab data');
 }
 
-const page = { project: clarity, siteUrl, credit, shot };
+const page = { project: { ...clarity, started: clarity.started }, siteUrl, credit, shot };
 const APP_URL = 'https://clarity-ai-product.vercel.app';
 
 const toc = [

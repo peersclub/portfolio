@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { labProjects } from '@/data/lab';
 import { projects } from '@/data/projects';
 import { sharingResources } from '@/data/sharing';
 
@@ -16,6 +17,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}/contact`, priority: 0.8 },
     ];
 
+    const labPageRoutes: MetadataRoute.Sitemap = labProjects
+        .filter(p => p.page)
+        .map(p => ({
+            url: `${SITE_URL}/lab/${p.slug}`,
+            priority: 0.7,
+        }));
+
     const projectRoutes: MetadataRoute.Sitemap = projects.map(p => ({
         url: `${SITE_URL}/projects/${p.slug}`,
         priority: p.featured ? 0.8 : 0.6,
@@ -26,5 +34,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.7,
     }));
 
-    return [...staticRoutes, ...projectRoutes, ...sharingRoutes];
+    return [...staticRoutes, ...labPageRoutes, ...projectRoutes, ...sharingRoutes];
 }

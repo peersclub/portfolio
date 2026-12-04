@@ -29,6 +29,7 @@ function axisEnd(): string {
 }
 
 function HeadStart() {
+    const lanes = labProjects.filter((p): p is LabProject & { started: string } => Boolean(p.started));
     const start = parse(AXIS_START).getTime();
     const endIso = axisEnd();
     const end = parse(endIso).getTime();
@@ -41,7 +42,7 @@ function HeadStart() {
     }
 
     return (
-        <figure className="hs" aria-labelledby="hs-cap" style={{ '--hs-lanes': labProjects.length } as CSSProperties}>
+        <figure className="hs" aria-labelledby="hs-cap" style={{ '--hs-lanes': lanes.length } as CSSProperties}>
             <div className="hs-scroll">
                 <div className="hs-grid">
                     <div className="hs-axis" aria-hidden>
@@ -58,12 +59,12 @@ function HeadStart() {
                         </span>
                     </div>
 
-                    {labProjects.map(p => {
+                    {lanes.map(p => {
                         const key = p.after.find(e => e.key);
                         const barEnd = key ? key.date : today;
                         return (
                             <div key={p.slug} className="hs-lane" style={{ '--lane': p.accent } as CSSProperties}>
-                                <a className="hs-name" href={`#${p.slug}`}>
+                                <a className="hs-name" href={p.page ? `/lab/${p.slug}` : `#${p.slug}`}>
                                     {p.name}
                                     <span className="hs-name-gap">
                                         {key
@@ -121,6 +122,15 @@ function Visual({ p }: { p: LabProject }) {
             </figure>
         );
     }
+    if (p.slug === 'across-markets') {
+        return (
+            <figure className="ch-am-spec" aria-label="Across Markets">
+                <img src="/lab/across-markets/brand-mark.svg" width={88} height={88} alt="" />
+                <p>Read-only. Never places orders. Does not give investment advice.</p>
+                <figcaption>acrossmarkets.app</figcaption>
+            </figure>
+        );
+    }
     // NoMail: no public build to screenshot, so its own promise, in its own ink
     if (p.slug === 'nomail') {
         return (
@@ -137,6 +147,7 @@ function Visual({ p }: { p: LabProject }) {
         );
     }
     // AI Cost Guardian: its own hero, set in its own type, no marketing claims
+    if (p.slug !== 'ai-cost-guardian') return null;
     return (
         <figure className="ch-acg-spec" aria-label="AI Cost Guardian hero, in its own styling">
             <span className="ch-acg-logo" aria-hidden>
@@ -161,15 +172,18 @@ function Visual({ p }: { p: LabProject }) {
 }
 
 function Chapter({ p }: { p: LabProject }) {
+    const started = p.started;
+    const showAfter = p.after.length > 0 || Boolean(p.afterNote) || Boolean(p.before);
     return (
         <section className={`ch ch--${p.slug}`} id={p.slug} aria-labelledby={`${p.slug}-name`}>
             <header className="ch-top">
                 <h2 className="ch-name" id={`${p.slug}-name`}>
-                    {p.name}
+                    {p.page ? <a href={`/lab/${p.slug}`}>{p.name}</a> : p.name}
                 </h2>
                 <p className="ch-meta">
-                    <span>Started {formatDay(p.started)}</span>
+                    {started && <span>Started {formatDay(started)}</span>}
                     <span className="ch-status">{p.status}</span>
+                    {p.page && <a href={`/lab/${p.slug}`}>Open the page</a>}
                     {p.url && (
                         <a href={p.url} target="_blank" rel="noopener noreferrer">
                             {p.url.replace(/^https?:\/\//, '')}
@@ -192,13 +206,13 @@ function Chapter({ p }: { p: LabProject }) {
                 <Visual p={p} />
             </div>
 
-            <div className="ch-after">
+            {showAfter && <div className="ch-after">
                 <h3>Who came after</h3>
-                {p.after.length > 0 ? (
+                {started && p.after.length > 0 ? (
                     <ol className="ch-runs">
                         {p.after.map(e => (
                             <li key={e.name} className={e.key ? 'is-key' : undefined}>
-                                <span className="ch-gap">{gapLabel(p.started, e.date)}</span>
+                                <span className="ch-gap">{gapLabel(started, e.date)}</span>
                                 <a href={e.source} target="_blank" rel="noopener noreferrer">
                                     {e.name}
                                 </a>
@@ -209,10 +223,12 @@ function Chapter({ p }: { p: LabProject }) {
                     </ol>
                 ) : null}
                 {p.afterNote && <p className="ch-note">{p.afterNote}</p>}
-                <p className="ch-before">
-                    <strong>Already there before me.</strong> {p.before}
-                </p>
-            </div>
+                {p.before && (
+                    <p className="ch-before">
+                        <strong>Already there before me.</strong> {p.before}
+                    </p>
+                )}
+            </div>}
         </section>
     );
 }
@@ -226,6 +242,7 @@ export default function LabIndex() {
             ))}
             <p className="lab-foot">
                 Start dates are first commits in each repository. Every later launch links to its source.
+                A product with no published first-commit date is not on the chart.
             </p>
         </div>
     );

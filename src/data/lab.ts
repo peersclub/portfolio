@@ -1,9 +1,13 @@
 // The Lab — products built on my own time (not in the resume, so the facts
 // come from each repository and its vault instead of data/career.ts).
-//   started  = first git commit in the product's repository
+//   started  = first git commit in the product's repository.
+//              Omit it when no first-commit date is published. That product
+//              is not drawn on the head-start chart.
+//   page     = a dedicated /lab/<slug> page exists
 //   after    = dated market moves AFTER `started`, each kept only if Jev
 //              judged it real validation (p >= 0.75, 2026-10-22 run)
-//   before   = what already existed, so nothing here claims to be first
+//   before   = what already existed, so nothing here claims to be first.
+//              Omit it when that history was not published.
 // Research, sources and Jev scores: Portfolio vault `09-Lab/`.
 
 export interface LabEvent {
@@ -19,9 +23,12 @@ export interface LabEvent {
 export interface LabProject {
     slug: string;
     name: string;
-    started: string; // YYYY-MM-DD, first commit
+    /** YYYY-MM-DD, first commit. Absent when no date is published. */
+    started?: string;
     status: string;
     url?: string;
+    /** Dedicated portfolio page at /lab/<slug>. */
+    page?: boolean;
     /** the head-start line, checked against the dates by Jev */
     lead: string;
     /** brand signal color, used for this product's lane in the chart */
@@ -35,7 +42,8 @@ export interface LabProject {
     stack: string[];
     after: LabEvent[];
     afterNote?: string;
-    before: string;
+    /** Omit when no “already there” history is published. */
+    before?: string;
 }
 
 export const labProjects: LabProject[] = [
@@ -91,6 +99,7 @@ export const labProjects: LabProject[] = [
         name: 'NoMail',
         started: '2025-08-21',
         status: 'In build',
+        page: true,
         lead: 'Almost five months before Google announced an AI Inbox for Gmail that surfaces bills due and deliveries.',
         accent: '#6b7280',
         oneLine: 'An email client that reads Gmail and hands back what you have to do: what is arriving, what is due, what renews.',
@@ -115,6 +124,7 @@ export const labProjects: LabProject[] = [
         started: '2026-02-26',
         status: 'Live',
         url: 'https://needclarity.ai',
+        page: true,
         lead: 'Three months before Glean made context its pitch. Seven months before Atlassian called its graph the context layer.',
         accent: '#00a88b',
         shot: { src: '/lab/clarity.jpg', w: 1960, h: 760, alt: 'Clarity landing page headline about strategic initiatives drifting off course', caption: 'needclarity.ai' },
@@ -187,6 +197,7 @@ export const labProjects: LabProject[] = [
         name: 'FlowPilot',
         started: '2026-08-02',
         status: 'In build',
+        page: true,
         lead: 'Ten days before edelkrone launched a dolly for self-filming. Ten weeks before it let ChatGPT and Claude drive its gear.',
         accent: '#ffb300',
         shot: { src: '/lab/flowpilot.jpg', w: 796, h: 1000, alt: 'FlowPilot Cine Guide screen: a list of camera moves such as Tilt-Up Hero Reveal and Room Sweep, each with its path drawn in amber', caption: 'The Cine Guide, a catalogue of camera moves' },
@@ -226,6 +237,21 @@ export const labProjects: LabProject[] = [
         after: [],
         afterNote: 'Too early to tell. I started it in August 2026, and I haven’t found a launch since that moves toward it.',
         before: 'TrustMRR (November 2025) made verified revenue a public leaderboard and marketplace, and VerifiedMRR.in (April 2026) already verifies Razorpay revenue in India. I haven’t found anyone else proving bank settlement through Account Aggregator or using a metric built for non-recurring revenue.',
+    },
+    {
+        slug: 'across-markets',
+        name: 'Across Markets',
+        status: 'In beta',
+        url: 'https://acrossmarkets.app',
+        page: true,
+        lead: 'The name was approved on 25 November 2026. No published first-commit date, so no head-start claim.',
+        accent: '#FAB843',
+        oneLine:
+            'A read-only P&L tracker, built India-first: connect a broker or exchange, or upload a screenshot, and see live P&L plus the market events beside your positions.',
+        what: 'It connects Upstox or Zerodha (Kite) read-only, accepts a view-only crypto key, and turns away a key that can trade or withdraw. A screenshot is checked by the user before rows are saved. The book covers NSE/BSE, F&O, MCX, crypto and global stocks, in English, Hindi and Tamil. Today is the change since the previous close, or the day’s first price. Overall is unrealised P&L since average entry, or on margin when the exchange reports it. Each currency stays in its own unit and is never converted at a guessed rate. Delayed prices are marked delayed. Expiries, exchange circulars, bulk and block deals and official releases are pinned on the positions they touch, with the move since. Options are shown next to their underlying. A market clock runs in Indian time and needs no sign-in. The web app is live. An iPhone app is in testing on TestFlight, by invite, and is not in the App Store. It never places orders and does not give investment advice. It is not registered with SEBI as an investment adviser or research analyst. Free is one broker book and a 60-minute screenshot book. Pro is ₹299 a month. A day pass is ₹49.',
+        why: 'A trading app shows a price in one account. People who hold Indian cash and F&O, commodities, crypto, and sometimes global stocks have to stitch several apps, look up events separately, and convert hours into IST in their head. Across is built to look, not to touch: one read-only book, with events pinned on the positions they touch.',
+        stack: ['Astro', 'TypeScript', 'Flutter', 'Postgres'],
+        after: [],
     },
 ];
 

@@ -929,6 +929,17 @@
         width: min(1120px, calc(100% - 1.5rem));
     }
 
+    /* The fixed theme switcher (44px, --space-lg off the corner) covers the
+       phone tab bar’s lower-right on a narrow screen. Stretch the stage —
+       above this width it shrink-wraps and stays centered — then inset the
+       mock by the rest of that footprint. The wrap is already 0.75rem in. */
+    .nm-stage {
+        justify-self: stretch;
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: calc(44px + var(--space-lg, 1.5rem) - 0.75rem + 8px);
+    }
+
     .nm-money-hero {
         font-size: 2.5rem;
     }
@@ -936,6 +947,12 @@
     .nm-returned li {
         flex-direction: column;
         gap: 0.15rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .nm-tab {
+        font-size: 0.6875rem;
     }
 }
 
